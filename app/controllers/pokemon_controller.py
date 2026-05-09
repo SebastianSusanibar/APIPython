@@ -1,19 +1,36 @@
-from flask import jsonify
-from app.models.pokemon import Pokemon
+from flask import jsonify, request
+
+from app.models.pokemon import (
+    Pokemon,
+    pokemon_schema,
+    pokemons_schema
+)
+
+from app import db
+
 
 def listar():
 
     pokemons = Pokemon.query.all()
 
-    resultado = []
+    return pokemons_schema.jsonify(pokemons)
 
-    for pokemon in pokemons:
 
-        resultado.append({
-            "id": pokemon.id,
-            "nombre": pokemon.nombre,
-            "numero": pokemon.numero,
-            "tipo": pokemon.tipo
-        })
+def crear():
 
-    return jsonify(resultado)
+    datos = request.get_json()
+
+    nuevo_pokemon = Pokemon(
+        nombre=datos["nombre"],
+        numero=datos["numero"],
+        tipo=datos["tipo"],
+        hp=datos.get("hp", 45),
+        ataque=datos.get("ataque", 45),
+        defensa=datos.get("defensa", 45)
+    )
+
+    db.session.add(nuevo_pokemon)
+
+    db.session.commit()
+
+    return pokemon_schema.jsonify(nuevo_pokemon)
